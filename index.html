@@ -106,17 +106,19 @@ function tick() {
     startFireworks();
   }, 1000);
 }
-// เพลงจากไฟล์ song.mp3: เริ่มที่ 1:00 เล่นวน ความดัง 30%
-const music = new Audio('song.mp3');
+// เพลงจากไฟล์ song.mp3: เล่นวน ความดัง 30%
+const START = 57; // วินาทีที่เริ่มเล่น
+const music = new Audio('song.mp3#t=' + START);
 music.preload = 'auto';
-music.volume = 0.3;
-const fromOneMinute = () => { music.currentTime = 57; };
-music.addEventListener('loadedmetadata', fromOneMinute, { once: true });
-music.addEventListener('ended', () => { fromOneMinute(); music.play(); });
+music.volume = 0.3;   // iPhone จะใช้ระดับเสียงของเครื่องแทน
+
 function playMusic() {
-  music.play().catch(() => console.log('เล่น song.mp3 ไม่ได้'));
+  music.play()
+    .then(() => { music.currentTime = START; })  // ข้ามหลังเพลงเริ่มเล่นแล้ว
+    .catch(err => console.log('เล่น song.mp3 ไม่ได้', err));
 }
 
+music.addEventListener('ended', () => playMusic());
 // แตะเปิดของขวัญ: เล่นเพลง แล้วเริ่มนับถอยหลัง
 $('open').onclick = () => {
   playMusic();
